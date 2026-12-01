@@ -13,6 +13,9 @@ struct EyeAnchorOverlay: View {
 
     @State private var showingPanel = false
 
+    /// 锚点主色：浅绿色，避免与白色文稿文字混在一起。
+    private var anchorGreen: Color { Color(red: 0.45, green: 0.92, blue: 0.6) }
+
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
@@ -21,7 +24,7 @@ struct EyeAnchorOverlay: View {
             ZStack {
                 // 贯穿屏幕的水平参考线
                 Rectangle()
-                    .fill(.white.opacity(opacity * 0.4))
+                    .fill(anchorGreen.opacity(opacity * 0.5))
                     .frame(height: 1)
                     .frame(maxWidth: .infinity)
                     .position(x: size.width / 2, y: center.y)
@@ -32,10 +35,10 @@ struct EyeAnchorOverlay: View {
                     .gesture(dragGesture(in: size))
                     .onTapGesture { withAnimation(.snappy) { showingPanel.toggle() } }
 
-                // 中文标签
+                // 中文标签（颜色再淡一档，避免抢视线）
                 Text(label.title)
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(max(opacity, 0.5)))
+                    .foregroundStyle(.white.opacity(max(opacity * 0.65, 0.3)))
                     .padding(.horizontal, 9)
                     .padding(.vertical, 3)
                     .background(.black.opacity(0.35), in: Capsule())
@@ -52,13 +55,13 @@ struct EyeAnchorOverlay: View {
     private var anchorNode: some View {
         ZStack {
             Circle()
-                .stroke(.white.opacity(opacity), lineWidth: 2)
+                .stroke(anchorGreen.opacity(opacity), lineWidth: 2)
                 .frame(width: 46, height: 46)
             Circle()
-                .stroke(.white.opacity(opacity * 0.6), lineWidth: 1)
+                .stroke(anchorGreen.opacity(opacity * 0.6), lineWidth: 1)
                 .frame(width: 26, height: 26)
             Circle()
-                .fill(.white.opacity(opacity))
+                .fill(.red.opacity(max(opacity, 0.6)))
                 .frame(width: 6, height: 6)
         }
         .frame(width: 46, height: 46)

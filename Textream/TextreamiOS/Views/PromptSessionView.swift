@@ -24,6 +24,7 @@ struct PromptSessionView: View {
     @AppStorage("ios.anchorY") private var anchorY = 0.32
     @AppStorage("ios.anchorOpacity") private var anchorOpacity = 0.7
     @AppStorage("ios.anchorLabel") private var anchorLabelRaw = EyeAnchorLabel.camera.rawValue
+    @AppStorage("ios.safeAreaEnabled") private var safeAreaEnabled = false
     private let onScrollSpeedChanged: (Double) -> Void
     private let onDisplaySettingsChanged: (PromptDisplaySettings) -> Void
 
@@ -140,6 +141,13 @@ struct PromptSessionView: View {
                         )
                         .zIndex(1)
                     }
+
+                    if safeAreaEnabled,
+                       controller.configuration.sessionMode == .record {
+                        SafeAreaFrameOverlay()
+                            .allowsHitTesting(false)
+                            .zIndex(1)
+                    }
                 }
                 .frame(width: foldLayout?.stage.width, height: foldLayout?.stage.height)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -237,6 +245,9 @@ struct PromptSessionView: View {
                         closeButton
                         Spacer(minLength: 0)
                         anchorToggleButton
+                        if controller.configuration.sessionMode == .record {
+                            safeAreaToggleButton
+                        }
                         if controller.configuration.sessionMode == .read {
                             mirrorSettingsButton(isMirrorActive: isMirrorActive)
                         } else if isOuterDisplayAvailable {
@@ -433,6 +444,34 @@ struct PromptSessionView: View {
         .accessibilityValue(anchorEnabled ? "开" : "关")
         .accessibilityAddTraits(.isToggle)
         .accessibilityIdentifier("eyeAnchorToggle")
+    }
+
+    private var safeAreaToggleButton: some View {
+        Button {
+            withAnimation(.snappy) { safeAreaEnabled.toggle() }
+        } label: {
+            Image(systemName: "rectangle.on.rectangle")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .glassEffect(
+                    .regular
+                        .tint(
+                            safeAreaEnabled
+                                ? Color.indigo.opacity(0.32)
+                                : Color.black.opacity(0.12)
+                        )
+                        .interactive(),
+                    in: .circle
+                )
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("安全区框")
+        .accessibilityValue(safeAreaEnabled ? "开" : "关")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityIdentifier("safeAreaToggle")
     }
 
     private func mirrorSettingsButton(isMirrorActive: Bool) -> some View {
