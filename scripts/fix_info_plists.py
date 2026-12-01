@@ -89,7 +89,7 @@ def verify(data):
 
 
 def main():
-    app = Path("build/Build/Products/Release-iphoneos/TextreamiOS.app")
+    app = Path("../build/Build/Products/Release-iphoneos/TextreamiOS.app")
     app_plist = app / "Info.plist"
     if not app_plist.exists():
         print("[FATAL] 找不到 %s，先确认 xcodebuild 产物名是 TextreamiOS.app" % app_plist)
