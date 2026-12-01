@@ -10,8 +10,8 @@ enum SessionMode: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .read: "Read"
-        case .record: "Record"
+        case .read: "阅读"
+        case .record: "录制"
         }
     }
 
@@ -32,25 +32,25 @@ enum FollowMode: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .wordTracking: "Word Tracking"
-        case .classic: "Classic"
-        case .voiceActivated: "Voice-Activated"
+        case .wordTracking: "逐词跟随"
+        case .classic: "匀速自动"
+        case .voiceActivated: "语音触发"
         }
     }
 
     var shortLabel: String {
         switch self {
-        case .wordTracking: "Follow"
-        case .classic: "Auto"
-        case .voiceActivated: "Voice"
+        case .wordTracking: "跟随"
+        case .classic: "匀速"
+        case .voiceActivated: "语音"
         }
     }
 
     var description: String {
         switch self {
-        case .wordTracking: "Follows and highlights the words you say."
-        case .classic: "Scrolls at a constant speed without the microphone."
-        case .voiceActivated: "Scrolls while you speak and pauses in silence."
+        case .wordTracking: "跟随并高亮你说出的词语。"
+        case .classic: "按固定速度自动滚动，无需麦克风。"
+        case .voiceActivated: "说话时向前滚动，静默时暂停。"
         }
     }
 
@@ -73,15 +73,15 @@ enum PromptReadingPosition: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .nearCamera: "Near Camera"
-        case .center: "Center"
+        case .nearCamera: "靠近镜头"
+        case .center: "居中"
         }
     }
 
     var description: String {
         switch self {
-        case .nearCamera: "Keeps the active line near the front camera for more natural eye contact."
-        case .center: "Keeps the active line in the center of the screen."
+        case .nearCamera: "把当前行保持在前置摄像头下方，眼神交流更自然。"
+        case .center: "把当前行保持在屏幕中央。"
         }
     }
 }
@@ -95,17 +95,17 @@ enum PromptMirrorAxis: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .horizontal: "Horizontal"
-        case .vertical: "Vertical"
-        case .both: "Both"
+        case .horizontal: "水平"
+        case .vertical: "垂直"
+        case .both: "双向"
         }
     }
 
     var description: String {
         switch self {
-        case .horizontal: "Flips left to right for standard teleprompter glass."
-        case .vertical: "Flips top to bottom."
-        case .both: "Flips both axes."
+        case .horizontal: "左右翻转，适配标准提词器玻璃。"
+        case .vertical: "上下翻转。"
+        case .both: "两个方向都翻转。"
         }
     }
 
@@ -159,10 +159,10 @@ enum PromptFontFamily: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .sans: "Sans"
-        case .serif: "Serif"
-        case .mono: "Mono"
-        case .dyslexia: "Dyslexia"
+        case .sans: "无衬线"
+        case .serif: "衬线"
+        case .mono: "等宽"
+        case .dyslexia: "阅读友好"
         }
     }
 
@@ -230,7 +230,16 @@ enum PromptColorPreset: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
-    var label: String { rawValue.capitalized }
+    var label: String {
+        switch self {
+        case .white: "白色"
+        case .yellow: "黄色"
+        case .green: "绿色"
+        case .blue: "蓝色"
+        case .pink: "粉色"
+        case .orange: "橙色"
+        }
+    }
 
     var uiColor: UIColor {
         switch self {
@@ -253,7 +262,14 @@ enum CueBrightness: String, CaseIterable, Identifiable, Codable {
     case bright
 
     var id: String { rawValue }
-    var label: String { rawValue.capitalized }
+    var label: String {
+        switch self {
+        case .dim: "暗淡"
+        case .low: "较低"
+        case .medium: "中等"
+        case .bright: "明亮"
+        }
+    }
 
     var unreadOpacity: Double {
         switch self {

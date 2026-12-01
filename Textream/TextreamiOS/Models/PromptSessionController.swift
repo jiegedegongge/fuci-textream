@@ -49,7 +49,7 @@ final class PromptSessionController {
     private(set) var isPromptRunning = false
     private(set) var showsCamera: Bool
     private(set) var timerWordProgress: Double = 0
-    private(set) var preparationMessage = "Preparing…"
+    private(set) var preparationMessage = "准备中…"
     private(set) var isUserScrolling = false
     private(set) var isSpeechReady = false
     private(set) var scrollSpeed: Double
@@ -131,42 +131,42 @@ final class PromptSessionController {
     }
 
     var statusText: String {
-        if captureController.isSaving { return "Saving to Photos…" }
-        if captureController.recordingState == .starting { return "Preparing recording…" }
-        if captureController.recordingState == .stopping { return "Finishing recording…" }
+        if captureController.isSaving { return "正在保存到相册…" }
+        if captureController.recordingState == .starting { return "正在准备录制…" }
+        if captureController.recordingState == .stopping { return "正在结束录制…" }
         if captureController.isActivelyRecording {
             return Self.durationString(captureController.elapsedRecordingTime)
         }
         if !isPrepared { return preparationMessage }
-        if isFinished { return "Script complete" }
+        if isFinished { return "文稿已读完" }
         if !isPromptRunning {
             if configuration.sessionMode == .record {
                 return captureController.canRetrySave
-                    ? "Recording pending"
-                    : (canRecord ? "Ready to record" : "Recording unavailable")
+                    ? "录制待保存"
+                    : (canRecord ? "可以开始录制" : "无法录制")
             }
-            return "Paused"
+            return "已暂停"
         }
         switch configuration.followMode {
         case .classic:
-            return "Auto-scrolling"
+            return "自动滚动中"
         case .voiceActivated:
-            return speechFollower.isSpeaking ? "Following your voice" : "Waiting for your voice"
+            return speechFollower.isSpeaking ? "跟随你的语音" : "等待你的语音"
         case .wordTracking:
-            return speechFollower.isStarting ? "Starting speech recognition…" : "Following your words"
+            return speechFollower.isStarting ? "正在启动语音识别…" : "逐词跟随中"
         }
     }
 
     func prepare() async {
         guard !isPrepared else { return }
-        preparationMessage = "Preparing speech…"
+        preparationMessage = "正在准备语音…"
         let speechReady = await speechFollower.prepare(
             source: prompt,
             mode: configuration.followMode,
             localeIdentifier: configuration.speechLocaleIdentifier
         )
 
-        preparationMessage = showsCamera ? "Preparing camera…" : "Preparing microphone…"
+        preparationMessage = showsCamera ? "正在准备相机…" : "正在准备麦克风…"
         let captureReady = await captureController.prepare(
             cameraEnabled: showsCamera,
             audioEnabled: configuration.requiresAudioCapture,
@@ -174,7 +174,7 @@ final class PromptSessionController {
             cameraRequired: configuration.sessionMode == .record
         )
         if configuration.sessionMode == .record, captureReady {
-            preparationMessage = "Preparing Photos…"
+            preparationMessage = "正在准备相册…"
             _ = await captureController.preparePhotosAccessForRecording()
         }
         guard !Task.isCancelled else { return }

@@ -44,11 +44,11 @@ final class SpeechFollower {
         guard mode == .wordTracking else { return true }
         let authorization = await Self.requestAuthorization()
         guard authorization == .authorized else {
-            errorMessage = "Speech Recognition access is required for Word Tracking."
+            errorMessage = "逐词跟随需要语音识别权限。"
             return false
         }
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier)) else {
-            errorMessage = "Speech recognition is not supported for the selected language."
+            errorMessage = "当前所选语言暂不支持语音识别。"
             return false
         }
         self.recognizer = recognizer
@@ -148,12 +148,12 @@ final class SpeechFollower {
 
         let activeRecognizer = recognizer ?? SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier))
         guard let activeRecognizer else {
-            fail("Speech recognition is not supported for the selected language.")
+            fail("当前所选语言暂不支持语音识别。")
             return
         }
         recognizer = activeRecognizer
         guard activeRecognizer.isAvailable else {
-            scheduleRestart(message: "Speech recognizer is temporarily unavailable.")
+            scheduleRestart(message: "语音识别暂时不可用。")
             return
         }
 
@@ -223,7 +223,7 @@ final class SpeechFollower {
     private func scheduleRestart(message: String) {
         guard shouldFollow, mode == .wordTracking else { return }
         if retryCount >= 10 {
-            fail("Speech recognition stopped: \(message)")
+            fail("语音识别已停止：\(message)")
             return
         }
         retryCount += 1

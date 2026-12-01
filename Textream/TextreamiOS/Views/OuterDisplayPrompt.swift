@@ -54,7 +54,7 @@ struct OuterDisplayPromptView: View {
             .frame(height: 28)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Recording")
+            .accessibilityLabel("录制中")
             .accessibilityValue(PromptSessionController.durationString(capture.elapsedRecordingTime))
             .accessibilityHidden(!capture.isActivelyRecording)
 

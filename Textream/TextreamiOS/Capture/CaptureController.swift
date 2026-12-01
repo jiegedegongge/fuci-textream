@@ -58,21 +58,21 @@ enum CaptureIssue: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .cameraPermissionDenied:
-            "Camera access is turned off for Textream."
+            "浮词的相机权限已被关闭，请在系统设置中开启。"
         case .microphonePermissionDenied:
-            "Microphone access is turned off for Textream."
+            "浮词的麦克风权限已被关闭，请在系统设置中开启。"
         case .cameraUnavailable:
-            "A camera is not available on this device."
+            "此设备没有可用的相机。"
         case .microphoneUnavailable:
-            "A microphone is not available on this device."
+            "此设备没有可用的麦克风。"
         case .configurationFailed(let detail):
-            "Camera setup failed: \(detail)"
+            "相机设置失败：\(detail)"
         case .recordingUnavailable:
-            "Video recording is not available."
+            "无法录制视频。"
         case .photosPermissionDenied:
-            "Photos access is required to save this video."
+            "保存视频需要相册访问权限。"
         case .saveFailed(let detail):
-            "The video could not be saved: \(detail)"
+            "视频保存失败：\(detail)"
         }
     }
 }
@@ -391,7 +391,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             self.failedRecordingURL = nil
             errorMessage = nil
         } catch {
-            errorMessage = "The pending recording could not be deleted: \(error.localizedDescription)"
+            errorMessage = "待保存的录制无法删除：\(error.localizedDescription)"
         }
     }
 
@@ -526,7 +526,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
         let result: Result<(AVCaptureDevice?, Bool), Error> = await withCheckedContinuation { continuation in
             sessionQueue.async { [weak self] in
                 guard let self else {
-                    continuation.resume(returning: .failure(CaptureIssue.configurationFailed("Session ended.")))
+                    continuation.resume(returning: .failure(CaptureIssue.configurationFailed("会话已结束。")))
                     return
                 }
                 do {
@@ -618,7 +618,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             guard let preferred else { throw CaptureIssue.cameraUnavailable }
             let input = try AVCaptureDeviceInput(device: preferred)
             guard session.canAddInput(input) else {
-                throw CaptureIssue.configurationFailed("Video input could not be added.")
+                throw CaptureIssue.configurationFailed("无法添加视频输入。")
             }
             session.addInput(input)
             videoInput = input
@@ -631,7 +631,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             }
             let input = try AVCaptureDeviceInput(device: device)
             guard session.canAddInput(input) else {
-                throw CaptureIssue.configurationFailed("Audio input could not be added.")
+                throw CaptureIssue.configurationFailed("无法添加音频输入。")
             }
             session.addInput(input)
             audioInput = input
@@ -639,7 +639,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
 
         if configuredVideoDevice != nil {
             guard session.canAddOutput(movieOutput) else {
-                throw CaptureIssue.configurationFailed("Movie output could not be added.")
+                throw CaptureIssue.configurationFailed("无法添加录制输出。")
             }
             session.addOutput(movieOutput)
         }
@@ -649,7 +649,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             audioAnalysisEnabled: audioAnalysisEnabled
         ) {
             guard session.canAddOutput(audioDataOutput) else {
-                throw CaptureIssue.configurationFailed("Audio monitoring output could not be added.")
+                throw CaptureIssue.configurationFailed("无法添加音频监听输出。")
             }
             session.addOutput(audioDataOutput)
             audioDataOutput.setSampleBufferDelegate(self, queue: sampleQueue)
@@ -720,7 +720,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
                 } else {
                     continuation.resume(
                         throwing: CaptureIssue.saveFailed(
-                            error?.localizedDescription ?? "Photos did not save the recording."
+                            error?.localizedDescription ?? "相册未能保存录制。"
                         )
                     )
                 }
@@ -750,7 +750,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             let duration = await Self.videoDuration(at: url)
             let assetIdentifier = try await Self.saveVideoToPhotos(url)
             failedRecordingURL = nil
-            lastSavedMessage = "Saved to Photos"
+            lastSavedMessage = "已保存到相册"
             savedRecordingsStore.remember(assetIdentifier: assetIdentifier)
             lastSavedRecording = SavedRecording(
                 assetIdentifier: assetIdentifier,
@@ -761,7 +761,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             try? FileManager.default.removeItem(at: url)
         } catch {
             failedRecordingURL = url
-            errorMessage = "\(error.localizedDescription) The recording is kept so you can retry."
+            errorMessage = "\(error.localizedDescription) 已保留该录制，可重试保存。"
         }
         recordingState = .idle
         endBackgroundTask()
@@ -942,7 +942,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
                 queue: nil
             ) { [weak self] notification in
                 let message = (notification.userInfo?[AVCaptureSessionErrorKey] as? Error)?.localizedDescription
-                    ?? "The capture session stopped unexpectedly."
+                    ?? "采集会话意外中断。"
                 Task { @MainActor [weak self] in self?.errorMessage = message }
             }
         )

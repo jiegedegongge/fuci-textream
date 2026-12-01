@@ -36,16 +36,16 @@ struct SavedRecordingsGallery: View {
                 let width = geometry.size.width
                 Group {
                     if store.isLoading {
-                        ProgressView("Loading recordings…")
+                        ProgressView("正在加载录制…")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else if store.authorizationState == .denied {
                         photosAccessView
                     } else if store.recordings.isEmpty {
                         ContentUnavailableView(
-                            "No Saved Recordings",
+                            "暂无已保存的录制",
                             systemImage: "video",
                             description: Text(
-                                "Videos you record with Textream will appear here after they are saved to Photos."
+                                "你录制的视频保存到相册后，会显示在这里。"
                             )
                         )
                     } else {
@@ -54,7 +54,7 @@ struct SavedRecordingsGallery: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .navigationTitle("Recordings")
+            .navigationTitle("录制")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { galleryToolbar }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -76,10 +76,10 @@ struct SavedRecordingsGallery: View {
         .fullScreenCover(item: $selectedRecording) { recording in
             SavedRecordingPlayer(recording: recording, store: store)
         }
-        .alert("Unable to Delete", isPresented: deletionAlertBinding) {
-            Button("OK", role: .cancel) {}
+        .alert("无法删除", isPresented: deletionAlertBinding) {
+            Button("好", role: .cancel) {}
         } message: {
-            Text(deletionErrorMessage ?? "The selected recordings could not be deleted.")
+            Text(deletionErrorMessage ?? "所选录制无法删除。")
         }
     }
 
@@ -87,16 +87,16 @@ struct SavedRecordingsGallery: View {
     private var galleryToolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             if isSelecting {
-                Button("Cancel") { finishSelecting() }
+                Button("取消") { finishSelecting() }
                     .disabled(store.isDeleting)
             } else {
-                Button("Done") { dismiss() }
+                Button("完成") { dismiss() }
                     .disabled(store.isEditing)
             }
         }
         ToolbarItem(placement: .confirmationAction) {
             if !isSelecting, !store.recordings.isEmpty {
-                Button("Select") { isSelecting = true }
+                Button("选择") { isSelecting = true }
                     .disabled(store.isDeleting || store.isEditing)
             }
         }
@@ -128,7 +128,7 @@ struct SavedRecordingsGallery: View {
                             selectedIdentifiers = [recording.assetIdentifier]
                             isSelecting = true
                         } label: {
-                            Label("Select", systemImage: "checkmark.circle")
+                            Label("选择", systemImage: "checkmark.circle")
                         }
                     }
                 }
@@ -141,7 +141,7 @@ struct SavedRecordingsGallery: View {
 
     private var selectionToolbar: some View {
         HStack(spacing: 12) {
-            Button(allVisibleRecordingsAreSelected ? "Deselect All" : "Select All") {
+            Button(allVisibleRecordingsAreSelected ? "取消全选" : "全选") {
                 if allVisibleRecordingsAreSelected {
                     selectedIdentifiers.removeAll()
                 } else {
@@ -178,8 +178,8 @@ struct SavedRecordingsGallery: View {
             .buttonStyle(.plain)
             .tint(.red)
             .disabled(selectedIdentifiers.isEmpty || store.isDeleting)
-            .accessibilityLabel("Delete from Photos")
-            .accessibilityHint("Deletes the selected recordings from Photos")
+            .accessibilityLabel("从相册删除")
+            .accessibilityHint("从相册删除所选录制")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -233,25 +233,25 @@ struct SavedRecordingsGallery: View {
         .contentShape(.rect(cornerRadius: 14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "Recording from \(recording.createdAt.formatted(date: .abbreviated, time: .shortened))"
+            "录制于 \(recording.createdAt.formatted(date: .abbreviated, time: .shortened))"
         )
         .accessibilityValue(
             isSelecting
-                ? "\(Self.durationText(recording.duration)), \(isSelected ? "Selected" : "Not selected")"
+                ? "\(Self.durationText(recording.duration)), \(isSelected ? "已选中" : "未选中")"
                 : Self.durationText(recording.duration)
         )
-        .accessibilityHint(isSelecting ? "Double tap to change selection" : "Double tap to play")
+        .accessibilityHint(isSelecting ? "双击更改选择" : "双击播放")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("savedRecordingTile")
     }
 
     private var photosAccessView: some View {
         ContentUnavailableView {
-            Label("Photos Access Is Off", systemImage: "photo.on.rectangle.angled")
+            Label("相册权限未开启", systemImage: "photo.on.rectangle.angled")
         } description: {
-            Text("Allow Photos access to view and manage videos recorded with Textream.")
+            Text("允许相册权限，以查看和管理浮词录制的视频。")
         } actions: {
-            Button("Open Settings") { openSettings() }
+            Button("打开设置") { openSettings() }
                 .buttonStyle(.glassProminent)
         }
     }
@@ -259,10 +259,10 @@ struct SavedRecordingsGallery: View {
     private var limitedAccessNotice: some View {
         HStack(spacing: 10) {
             Image(systemName: "photo.badge.exclamationmark")
-            Text("Only recordings included in your limited Photos access are shown.")
+            Text("仅显示你有限相册权限范围内的录制。")
                 .font(.caption)
             Spacer(minLength: 8)
-            Button("Manage") { openSettings() }
+            Button("管理") { openSettings() }
                 .font(.caption.weight(.semibold))
         }
         .padding(12)
@@ -283,8 +283,8 @@ struct SavedRecordingsGallery: View {
 
     private var selectionCountText: String {
         selectedIdentifiers.isEmpty
-            ? "Select recordings"
-            : "\(selectedIdentifiers.count) selected"
+            ? "选择录制"
+            : "已选 \(selectedIdentifiers.count) 个"
     }
 
     private func handleTap(_ recording: SavedRecording) {
@@ -358,15 +358,15 @@ private struct SavedRecordingPlayer: View {
                         .clipped()
                 } else if didFail {
                     ContentUnavailableView(
-                        "Recording Unavailable",
+                        "录制不可用",
                         systemImage: "video.slash",
                         description: Text(
-                            "The video may have been removed from Photos or is not available on this device."
+                            "视频可能已从相册移除，或在此设备上不可用。"
                         )
                     )
                     .foregroundStyle(.white)
                 } else {
-                    ProgressView("Loading recording…")
+                    ProgressView("正在加载录制…")
                         .tint(.white)
                         .foregroundStyle(.white)
                 }
@@ -377,7 +377,7 @@ private struct SavedRecordingPlayer: View {
             .toolbarBackground(.black, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Edit") { prepareNativeEditor() }
+                    Button("编辑") { prepareNativeEditor() }
                         .disabled(
                             player == nil
                                 || didFail
@@ -386,7 +386,7 @@ private struct SavedRecordingPlayer: View {
                         )
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button("完成") { dismiss() }
                         .disabled(
                             isPreparingEditor
                                 || isSavingEdit
@@ -401,7 +401,7 @@ private struct SavedRecordingPlayer: View {
                 ZStack {
                     Color.black.opacity(0.35).ignoresSafeArea()
                     ProgressView(
-                        isSavingEdit ? "Saving edited copy…" : "Preparing editor…"
+                        isSavingEdit ? "正在保存编辑副本…" : "正在准备编辑器…"
                     )
                     .padding(.horizontal, 22)
                     .padding(.vertical, 16)
@@ -422,10 +422,10 @@ private struct SavedRecordingPlayer: View {
             }
             .ignoresSafeArea()
         }
-        .alert("Unable to Edit", isPresented: editingAlertBinding) {
-            Button("OK", role: .cancel) {}
+        .alert("无法编辑", isPresented: editingAlertBinding) {
+            Button("好", role: .cancel) {}
         } message: {
-            Text(editingErrorMessage ?? "The recording could not be edited.")
+            Text(editingErrorMessage ?? "该录制无法编辑。")
         }
     }
 

@@ -12,12 +12,12 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Mirror prompt in landscape", isOn: $model.mirrorEnabled)
+                    Toggle("横屏镜像文稿", isOn: $model.mirrorEnabled)
                         .tint(.indigo)
                         .accessibilityIdentifier("settingsMirrorModeToggle")
 
                     if model.mirrorEnabled {
-                        Picker("Axis", selection: $model.mirrorAxis) {
+                        Picker("镜像轴", selection: $model.mirrorAxis) {
                             ForEach(PromptMirrorAxis.allCases) { axis in
                                 Text(axis.label).tag(axis)
                             }
@@ -30,13 +30,13 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Mirror mode")
+                    Text("镜像模式")
                 } footer: {
-                    Text("Available in a landscape Read session. The prompt is pre-flipped for use with teleprompter glass.")
+                    Text("在横屏阅读会话中可用。文稿已预先翻转，可配合提词器玻璃使用。")
                 }
 
                 Section {
-                    Picker("Reading position", selection: $model.readingPosition) {
+                    Picker("阅读位置", selection: $model.readingPosition) {
                         ForEach(PromptReadingPosition.allCases) { position in
                             Text(position.label).tag(position)
                         }
@@ -44,13 +44,13 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("readingPositionPicker")
                 } header: {
-                    Text("Reading position")
+                    Text("阅读位置")
                 } footer: {
-                    Text("Near Camera keeps the active line just below the camera and controls for better eye contact. Center keeps it in the middle of the screen.")
+                    Text("「靠近镜头」把当前行保持在摄像头和控制按钮下方，眼神交流更自然；「居中」则把当前行保持在屏幕中央。")
                 }
 
-                Section("Font") {
-                    Picker("Family", selection: $model.fontFamily) {
+                Section("字体") {
+                    Picker("字形", selection: $model.fontFamily) {
                         ForEach(PromptFontFamily.allCases) { family in
                             Text(family.label)
                                 .font(family.swiftUIFont(size: 17))
@@ -58,7 +58,7 @@ struct SettingsView: View {
                         }
                     }
 
-                    Picker("Size", selection: $model.fontSize) {
+                    Picker("字号", selection: $model.fontSize) {
                         ForEach(PromptFontSize.allCases) { size in
                             Text(size.label).tag(size)
                         }
@@ -66,22 +66,22 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                 }
 
-                Section("Text color") {
+                Section("文稿颜色") {
                     ColorPresetPicker(selection: $model.textColor)
                 }
 
-                Section("Stage directions") {
+                Section("舞台提示") {
                     ColorPresetPicker(selection: $model.cueColor)
-                    Picker("Brightness", selection: $model.cueBrightness) {
+                    Picker("亮度", selection: $model.cueBrightness) {
                         ForEach(CueBrightness.allCases) { brightness in
                             Text(brightness.label).tag(brightness)
                         }
                     }
                 }
 
-                Section("Camera overlay") {
+                Section("相机遮罩") {
                     HStack {
-                        Text("Opacity")
+                        Text("不透明度")
                         Slider(value: $model.overlayOpacity, in: 0.3...0.8, step: 0.05)
                             .tint(.indigo)
                         Text("\(Int(model.overlayOpacity * 100))%")
@@ -92,17 +92,17 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker("Microphone", selection: $model.microphoneUID) {
-                        Text("Automatic").tag("")
+                    Picker("麦克风", selection: $model.microphoneUID) {
+                        Text("自动").tag("")
                         ForEach(microphones, id: \.uid) { mic in
                             Text(mic.name).tag(mic.uid)
                         }
                     }
                     .accessibilityIdentifier("microphonePicker")
                 } header: {
-                    Text("Microphone")
+                    Text("麦克风")
                 } footer: {
-                    Text("Automatic uses an external microphone when one is connected — AirPods, a wireless receiver, or a wired headset — and the built-in microphone otherwise.")
+                    Text("自动：接入外接麦克风时优先使用（AirPods、无线接收器或有线耳麦），否则使用内置麦克风。")
                 }
                 .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)) { _ in
                     refreshMicrophones()
@@ -111,25 +111,25 @@ struct SettingsView: View {
                 Section {
                     if locales.isEmpty {
                         HStack {
-                            Text("Language")
+                            Text("语言")
                             Spacer()
                             ProgressView()
                         }
-                        .accessibilityLabel("Loading speech languages")
+                        .accessibilityLabel("正在加载语音语言")
                     } else {
-                        Picker("Language", selection: $model.speechLocaleIdentifier) {
+                        Picker("语言", selection: $model.speechLocaleIdentifier) {
                             ForEach(locales, id: \.identifier) { locale in
                                 Text(localizedName(for: locale)).tag(locale.identifier)
                             }
                         }
                     }
                 } header: {
-                    Text("Speech")
+                    Text("语音识别")
                 } footer: {
-                    Text("Word Tracking uses Apple Speech Recognition. Classic mode works without microphone or speech access.")
+                    Text("逐词跟随使用苹果语音识别；匀速模式无需麦克风或语音权限。")
                 }
 
-                Section("About") {
+                Section("关于") {
                     VStack(spacing: 12) {
                         Image("TextreamLogo")
                             .resizable()
@@ -138,14 +138,14 @@ struct SettingsView: View {
                             .accessibilityHidden(true)
 
                         VStack(spacing: 3) {
-                            Text("Textream")
+                            Text("浮词")
                                 .font(.title3.bold())
                             Text(TextreamAppInfo.versionLabel)
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
 
-                        Text("A free, open-source teleprompter that highlights your script in real-time as you speak.")
+                        Text("一款免费开源的提词器，在你朗读时实时高亮文稿。")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -156,11 +156,11 @@ struct SettingsView: View {
                     .accessibilityElement(children: .combine)
 
                     AboutLink(
-                        title: "Textream for Mac",
-                        subtitle: "Available on the Mac App Store",
+                        title: "Mac 版 Textream",
+                        subtitle: "可在 Mac App Store 获取",
                         systemImage: "macbook",
                         destination: TextreamAppInfo.macAppStoreURL,
-                        accessibilityHint: "Opens the Textream for Mac App Store page"
+                        accessibilityHint: "打开 Textream 的 Mac App Store 页面"
                     )
 
                     AboutLink(
@@ -170,13 +170,13 @@ struct SettingsView: View {
                     )
 
                     AboutLink(
-                        title: "Privacy",
+                        title: "隐私政策",
                         systemImage: "hand.raised.fill",
                         destination: URL(string: "https://textream.net/privacy.html")!
                     )
 
                     AboutLink(
-                        title: "Support",
+                        title: "帮助支持",
                         systemImage: "questionmark.circle.fill",
                         destination: URL(string: "https://textream.net/support.html")!
                     )
@@ -184,9 +184,9 @@ struct SettingsView: View {
                     NavigationLink {
                         OpenDyslexicLicenseView()
                     } label: {
-                        Label("Acknowledgements", systemImage: "doc.text.fill")
+                        Label("致谢与许可", systemImage: "doc.text.fill")
                     }
-                    .accessibilityHint("Shows the OpenDyslexic font license")
+                    .accessibilityHint("查看 OpenDyslexic 字体许可")
 
                     VStack(spacing: 4) {
                         Text("Made by Fatih Kadir Akin")
@@ -201,11 +201,11 @@ struct SettingsView: View {
                     .multilineTextAlignment(.center)
                 }
             }
-            .navigationTitle("Prompter Settings")
+            .navigationTitle("提词器设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button("完成") { dismiss() }
                         .buttonStyle(.glassProminent)
                 }
             }
@@ -255,7 +255,7 @@ struct OpenDyslexicLicenseView: View {
             forResource: "OpenDyslexic-OFL",
             withExtension: "txt"
         ), let text = try? String(contentsOf: url, encoding: .utf8) else {
-            return "The OpenDyslexic font is distributed under the SIL Open Font License 1.1."
+            return "OpenDyslexic 字体依据 SIL 开源字体许可证 1.1 发布。"
         }
         return text
     }
@@ -268,7 +268,7 @@ struct OpenDyslexicLicenseView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
         }
-        .navigationTitle("OpenDyslexic License")
+        .navigationTitle("OpenDyslexic 字体许可")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -283,13 +283,13 @@ enum TextreamAppInfo {
     static func versionLabel(from infoDictionary: [String: Any]) -> String {
         guard let version = infoDictionary["CFBundleShortVersionString"] as? String,
               !version.isEmpty else {
-            return "Version unknown"
+            return "版本未知"
         }
         guard let build = infoDictionary["CFBundleVersion"] as? String,
               !build.isEmpty else {
-            return "Version \(version)"
+            return "版本 \(version)"
         }
-        return "Version \(version) (\(build))"
+        return "版本 \(version)（\(build)）"
     }
 }
 
@@ -305,7 +305,7 @@ private struct AboutLink: View {
         subtitle: String? = nil,
         systemImage: String,
         destination: URL,
-        accessibilityHint: String = "Opens in your browser"
+        accessibilityHint: String = "在浏览器中打开"
     ) {
         self.title = title
         self.subtitle = subtitle
