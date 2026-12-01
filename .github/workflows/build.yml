@@ -10,23 +10,23 @@ permissions:
 
 jobs:
   ipa:
-    # 固定 Intel 池，避开 arm64 runner 拥塞
-    runs-on: macos-15-intel
+    # 工程使用 iOS 27 SDK 才有的新 API（CameraCaptureAccessory / 方向协调器等），必须 Xcode 27 arm64 镜像
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: Textream
     steps:
       - uses: actions/checkout@v4
 
-      - name: 选择 Xcode 26
+      - name: 选择 Xcode 27
         run: |
           set -euo pipefail
           X=""
-          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.1.app /Applications/Xcode_26.0.1.app /Applications/Xcode_26.0.app; do
+          for c in /Applications/Xcode_27.2.app /Applications/Xcode_27.1.app /Applications/Xcode_27.0.app /Applications/Xcode_27.app; do
             if [ -d "$c" ]; then X="$c"; break; fi
           done
-          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true); fi
-          if [ -z "$X" ]; then echo "::error::runner 上没有 Xcode 26"; exit 1; fi
+          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true); fi
+          if [ -z "$X" ]; then echo "::error::runner 上没有 Xcode 27"; exit 1; fi
           echo "选用: $X"
           sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version

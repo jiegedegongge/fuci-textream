@@ -43,3 +43,6 @@ Pods/
 
 # Agent screenshots
 docs/ss/
+
+# 本地 CI 诊断日志
+ci-log*.txt
