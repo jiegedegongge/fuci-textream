@@ -21,6 +21,7 @@ final class AppModel {
         static let cueBrightness = "ios.cueBrightness"
         static let overlayOpacity = "ios.overlayOpacity"
         static let speechLocale = "ios.speechLocale"
+        static let pipRatio = "ios.pipRatio"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -42,6 +43,7 @@ final class AppModel {
     var cueBrightness: CueBrightness { didSet { defaults.set(cueBrightness.rawValue, forKey: Key.cueBrightness) } }
     var overlayOpacity: Double { didSet { defaults.set(overlayOpacity, forKey: Key.overlayOpacity) } }
     var speechLocaleIdentifier: String { didSet { defaults.set(speechLocaleIdentifier, forKey: Key.speechLocale) } }
+    var pipRatio: PipRatio { didSet { defaults.set(pipRatio.rawValue, forKey: Key.pipRatio) } }
     var isShowingSession = false
     var isShowingSettings = false
 
@@ -90,6 +92,7 @@ final class AppModel {
             speechLocaleIdentifier = "zh-CN"
             defaults.set(speechLocaleIdentifier, forKey: Key.speechLocale)
         }
+        pipRatio = PipRatio(rawValue: defaults.string(forKey: Key.pipRatio) ?? "") ?? .landscape
 
     }
 

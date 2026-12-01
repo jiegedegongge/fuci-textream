@@ -11,6 +11,10 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
     @Binding var isFocused: Bool
     let accessibilityLabel: String
     let accessibilityIdentifier: String
+    /// 查找按钮点击回调（由页面弹出查找替换面板）。
+    var onFindTapped: () -> Void = {}
+    /// 清空按钮点击回调（由页面弹确认框后再清空）。
+    var onRequestClear: () -> Void = {}
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -28,11 +32,17 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
         textView.alwaysBounceVertical = true
         textView.showsVerticalScrollIndicator = true
         textView.showsHorizontalScrollIndicator = false
-        textView.adjustsFontForContentSizeCategory = true
+        textView.adjustsFontForContentSizeCategory = false
         textView.textContainer.lineFragmentPadding = 0
         textView.textContainerInset = .zero
         textView.accessibilityLabel = accessibilityLabel
         textView.accessibilityIdentifier = accessibilityIdentifier
+
+        let toolbar = EditorToolbar()
+        toolbar.delegate = context.coordinator
+        textView.inputAccessoryView = toolbar
+        context.coordinator.attach(textView: textView, toolbar: toolbar)
+
         context.coordinator.update(textView, force: true)
         return textView
     }
@@ -48,26 +58,44 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
         textView.resignFirstResponder()
     }
 
-    final class Coordinator: NSObject, UITextViewDelegate {
+    final class Coordinator: NSObject, UITextViewDelegate, EditorToolbarDelegate {
         var parent: BracketHighlightingTextEditor
+
+        private weak var textView: UITextView?
+        private weak var toolbar: EditorToolbar?
 
         private var isApplyingHighlighting = false
         private var lastStyleSignature = ""
 
-        init(parent: BracketHighlightingTextEditor) {
-            self.parent = parent
+        private let defaults = UserDefaults.standard
+        private static let fontSizeKey = "ios.editorFontSize"
+        private static let minSize: CGFloat = 14
+        private static let maxSize: CGFloat = 28
+        private static let step: CGFloat = 2
+
+        private var editorSize: CGFloat = {
+            let saved = UserDefaults.standard.double(forKey: Coordinator.fontSizeKey)
+            return saved >= 14 ? CGFloat(saved) : 17
+        }()
+
+        init(parent: BracketHighlightingTextEditor) {            self.parent = parent
+        }
+
+        func attach(textView: UITextView, toolbar: EditorToolbar) {
+            self.textView = textView
+            self.toolbar = toolbar
+            updateUndoState()
+        }
+
+        private var currentFont: UIFont {
+            .systemFont(ofSize: editorSize, weight: .regular)
         }
 
         func update(_ textView: UITextView, force: Bool) {
-            let font = UIFont.preferredFont(
-                forTextStyle: .body,
-                compatibleWith: textView.traitCollection
-            )
+            let font = currentFont
             let styleSignature = [
                 font.fontName,
                 String(describing: font.pointSize),
-                textView.traitCollection.preferredContentSizeCategory.rawValue,
-                String(describing: parent.dynamicTypeSize),
                 String(textView.traitCollection.userInterfaceStyle.rawValue)
             ].joined(separator: "|")
 
@@ -75,11 +103,7 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
             // marked text. Doing so can discard an unfinished composition.
             if textView.markedTextRange == nil {
                 if force || textView.text != parent.text {
-                    replaceText(
-                        in: textView,
-                        with: parent.text,
-                        font: font
-                    )
+                    replaceText(in: textView, with: parent.text, font: font)
                 } else if lastStyleSignature != styleSignature {
                     applyHighlighting(to: textView, font: font)
                 }
@@ -100,19 +124,15 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
             // multilingual keyboards. The final delegate callback after the
             // composition is committed applies the cue treatment instead.
             guard textView.markedTextRange == nil else { return }
-            applyHighlighting(
-                to: textView,
-                font: UIFont.preferredFont(
-                    forTextStyle: .body,
-                    compatibleWith: textView.traitCollection
-                )
-            )
+            applyHighlighting(to: textView, font: currentFont)
+            updateUndoState()
         }
 
         func textViewDidBeginEditing(_ textView: UITextView) {
             if !parent.isFocused {
                 parent.isFocused = true
             }
+            updateUndoState()
         }
 
         func textViewDidEndEditing(_ textView: UITextView) {
@@ -120,13 +140,7 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
                 parent.isFocused = false
             }
             guard textView.markedTextRange == nil else { return }
-            applyHighlighting(
-                to: textView,
-                font: UIFont.preferredFont(
-                    forTextStyle: .body,
-                    compatibleWith: textView.traitCollection
-                )
-            )
+            applyHighlighting(to: textView, font: currentFont)
         }
 
         private func updateFocus(of textView: UITextView) {
@@ -185,6 +199,62 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
             textView.selectedRange = selectedRange
             textView.setContentOffset(contentOffset, animated: false)
             isApplyingHighlighting = false
+        }
+
+        // MARK: - EditorToolbarDelegate
+
+        func editorToolbar(_ bar: EditorToolbar, action: EditorToolbar.Action) {
+            guard let textView else { return }
+            switch action {
+            case .decreaseFont:
+                changeFont(delta: -Self.step)
+            case .increaseFont:
+                changeFont(delta: Self.step)
+            case .undo:
+                textView.undoManager?.undo()
+                updateUndoState()
+            case .redo:
+                textView.undoManager?.redo()
+                updateUndoState()
+            case .insertCue(let cue):
+                insertCue(cue)
+            case .clear:
+                parent.onRequestClear()
+            case .find:
+                parent.onFindTapped()
+            }
+        }
+
+        private func changeFont(delta: CGFloat) {
+            editorSize = min(Self.maxSize, max(Self.minSize, editorSize + delta))
+            defaults.set(Double(editorSize), forKey: Self.fontSizeKey)
+            guard let textView else { return }
+            applyHighlighting(to: textView, font: currentFont)
+        }
+
+        private func insertCue(_ cue: String) {
+            guard let textView, textView.markedTextRange == nil else { return }
+            let range = textView.selectedRange
+            let text = textView.text ?? ""
+            let nsText = text as NSString
+
+            let needsLeadingSpace = range.location > 0
+                && nsText.character(at: range.location - 1) != 10  // 换行
+                && nsText.character(at: range.location - 1) != 32  // 空格
+            let insert = (needsLeadingSpace ? " " : "") + "[\(cue)]"
+
+            let newText = nsText.replacingCharacters(in: range, with: insert)
+            textView.text = newText
+            let newLocation = range.location + (insert as NSString).length
+            textView.selectedRange = NSRange(location: newLocation, length: 0)
+            applyHighlighting(to: textView, font: currentFont)
+            parent.text = newText
+        }
+
+        private func updateUndoState() {
+            let undo = textView?.undoManager
+            toolbar?.updateUndoState(canUndo: undo?.canUndo ?? false,
+                                     canRedo: undo?.canRedo ?? false)
         }
     }
 }

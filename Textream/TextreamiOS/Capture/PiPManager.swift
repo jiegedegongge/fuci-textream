@@ -41,16 +41,16 @@ final class PiPManager: NSObject {
 
     // MARK: - 尺寸
 
-    /// 按横竖屏给小窗偏好尺寸（横 16:9 / 竖 9:16）。
-    static func pipSize(isLandscape: Bool) -> CGSize {
-        isLandscape ? CGSize(width: 640, height: 360) : CGSize(width: 360, height: 640)
+    /// 按小窗比例给偏好尺寸。
+    static func pipSize(for ratio: PipRatio) -> CGSize {
+        ratio.pipSize
     }
 
     // MARK: - 开启
 
-    /// 主页便捷入口：按当前界面方向自取小窗尺寸。
-    func start(configuration: PromptSessionConfiguration) {
-        start(configuration: configuration, size: Self.pipSize(isLandscape: Self.currentIsLandscape()))
+    /// 主页便捷入口：按所选小窗比例出尺寸。
+    func start(configuration: PromptSessionConfiguration, ratio: PipRatio) {
+        start(configuration: configuration, size: ratio.pipSize)
     }
 
     /// 直接起画中画：自建会话控制器并把提词视图挂进小窗，不经过任何全屏页面。
@@ -187,14 +187,6 @@ final class PiPManager: NSObject {
             overlayOpacity: base.overlayOpacity,
             speechLocaleIdentifier: base.speechLocaleIdentifier
         )
-    }
-
-    private static func currentIsLandscape() -> Bool {
-        guard let bounds = keyWindow()?.bounds else {
-            let orient = UIDevice.current.orientation
-            return orient.isLandscape
-        }
-        return bounds.width > bounds.height
     }
 
     private static func keyWindow() -> UIWindow? {

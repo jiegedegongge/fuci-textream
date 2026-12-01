@@ -328,3 +328,29 @@ struct PromptDisplaySettings: Equatable {
         fontSize = configuration.fontSize
     }
 }
+
+/// 画中画小窗的画面比例。
+enum PipRatio: String, CaseIterable, Identifiable, Codable {
+    case portrait
+    case landscape
+    case square
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .portrait: "竖屏"
+        case .landscape: "横屏"
+        case .square: "方形"
+        }
+    }
+
+    /// 小窗偏好尺寸。
+    var pipSize: CGSize {
+        switch self {
+        case .portrait: CGSize(width: 360, height: 640)
+        case .landscape: CGSize(width: 640, height: 360)
+        case .square: CGSize(width: 480, height: 480)
+        }
+    }
+}

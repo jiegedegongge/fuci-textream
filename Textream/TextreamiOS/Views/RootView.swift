@@ -6,6 +6,7 @@ struct RootView: View {
     @State private var floatingActionOverlayHeight = RootFloatingActionLayout.fallbackOverlayHeight
     @State private var isShowingExpandedScriptEditor = false
     @State private var isInlineScriptEditorFocused = false
+    @State private var isConfirmingInlineClear = false
     @State private var languageSuggestions = SpeechLanguageSuggestionCoordinator()
     @State private var foldLayout: PromptFoldLayout?
 
@@ -112,6 +113,12 @@ struct RootView: View {
                 text: model.script,
                 currentLocaleIdentifier: localeIdentifier
             )
+        }
+        .alert("清空文稿？", isPresented: $isConfirmingInlineClear) {
+            Button("取消", role: .cancel) {}
+            Button("清空", role: .destructive) { model.script = "" }
+        } message: {
+            Text("当前文稿会被全部删除，此操作不可撤销。")
         }
     }
 
@@ -235,7 +242,9 @@ struct RootView: View {
                 text: $model.script,
                 isFocused: $isInlineScriptEditorFocused,
                 accessibilityLabel: "文稿",
-                accessibilityIdentifier: "scriptEditor"
+                accessibilityIdentifier: "scriptEditor",
+                onFindTapped: { isShowingExpandedScriptEditor = true },
+                onRequestClear: { isConfirmingInlineClear = true }
             )
                 .padding(2)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -311,6 +320,21 @@ struct RootView: View {
             .disabled(model.sessionMode == .record)
             .tint(.indigo)
             .accessibilityIdentifier("cameraToggle")
+
+            if model.sessionMode == .read {
+                VStack(alignment: .leading, spacing: 9) {
+                    Text("悬浮小窗比例")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Picker("小窗比例", selection: $model.pipRatio) {
+                        ForEach(PipRatio.allCases) { ratio in
+                            Text(ratio.label).tag(ratio)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("pipRatioPicker")
+                }
+            }
 
             if model.sessionMode == .read {
                 Divider()
@@ -435,7 +459,7 @@ struct RootView: View {
 
     private var pipButton: some View {
         Button {
-            PiPManager.shared.start(configuration: model.configuration())
+            PiPManager.shared.start(configuration: model.configuration(), ratio: model.pipRatio)
         } label: {
             Image(systemName: "rectangle.on.rectangle")
                 .font(.system(size: 18, weight: .semibold))
@@ -501,6 +525,8 @@ private struct ExpandedScriptEditor: View {
     let languageSuggestions: SpeechLanguageSuggestionCoordinator
     @State private var draft: String
     @State private var isEditorFocused = false
+    @State private var isShowingFindPanel = false
+    @State private var isConfirmingClear = false
 
     init(model: AppModel, languageSuggestions: SpeechLanguageSuggestionCoordinator) {
         self.model = model
@@ -526,7 +552,9 @@ private struct ExpandedScriptEditor: View {
                     text: $draft,
                     isFocused: $isEditorFocused,
                     accessibilityLabel: "文稿",
-                    accessibilityIdentifier: "expandedScriptEditor"
+                    accessibilityIdentifier: "expandedScriptEditor",
+                    onFindTapped: { isShowingFindPanel = true },
+                    onRequestClear: { isConfirmingClear = true }
                 )
                 .scrollDismissesKeyboard(.interactively)
                 .padding(.horizontal, 12)
@@ -544,14 +572,18 @@ private struct ExpandedScriptEditor: View {
                         }
                             .buttonStyle(.glassProminent)
                     }
-
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button("完成") { isEditorFocused = false }
-                    }
                 }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $isShowingFindPanel) {
+            FindReplacePanel(text: $draft)
+        }
+        .alert("清空文稿？", isPresented: $isConfirmingClear) {
+            Button("取消", role: .cancel) {}
+            Button("清空", role: .destructive) { draft = "" }
+        } message: {
+            Text("当前文稿会被全部删除，此操作不可撤销。")
+        }
         .task {
             await Task.yield()
             isEditorFocused = true
