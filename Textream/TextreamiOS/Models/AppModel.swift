@@ -89,8 +89,9 @@ final class AppModel {
             // the full list only when the user opens it.
             // en-US is guaranteed by Speech on supported iOS devices and is a
             // valid Picker tag until Settings lazily resolves a closer locale.
-            speechLocaleIdentifier = "zh-CN"
-            defaults.set(speechLocaleIdentifier, forKey: Key.speechLocale)
+            let locale = "zh-CN"
+            speechLocaleIdentifier = locale
+            defaults.set(locale, forKey: Key.speechLocale)
         }
         pipRatio = PipRatio(rawValue: defaults.string(forKey: Key.pipRatio) ?? "") ?? .landscape
 

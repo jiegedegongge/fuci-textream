@@ -91,7 +91,7 @@ final class EditorToolbar: UIView {
         button.heightAnchor.constraint(equalToConstant: 40).isActive = true
         button.layer.cornerRadius = 10
         button.backgroundColor = .tertiarySystemBackground
-        button.addAction(UIAction { [weak self, weak button] _ in
+        button.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.delegate?.editorToolbar(self, action: action)
         }, for: .touchUpInside)
