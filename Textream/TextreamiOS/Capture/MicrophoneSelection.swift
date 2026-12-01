@@ -13,7 +13,7 @@ enum MicrophoneSelection: Equatable {
     /// A specific input, by `AVAudioSessionPortDescription.uid`.
     case port(uid: String)
 
-    static let defaultsKey = "ios.microphoneUID"
+    nonisolated static let defaultsKey = "ios.microphoneUID"
 
     nonisolated static func load(from defaults: UserDefaults = .standard) -> MicrophoneSelection {
         if let uid = defaults.string(forKey: defaultsKey), !uid.isEmpty { return .port(uid: uid) }
