@@ -17,15 +17,16 @@ import AVKit
 import SwiftUI
 import Observation
 
+@Observable
 @MainActor
-final class PiPManager: NSObject, ObservableObject {
+final class PiPManager: NSObject {
 
     static let shared = PiPManager()
 
-    @Published private(set) var running = false
-    @Published private(set) var starting = false
-    @Published var message: String?
-    @Published private(set) var supported = AVPictureInPictureController.isPictureInPictureSupported()
+    private(set) var running = false
+    private(set) var starting = false
+    var message: String?
+    private(set) var supported = AVPictureInPictureController.isPictureInPictureSupported()
 
     /// 小窗真正起来后的回调（留给页面做后续刷新）
     var onDidStart: (() -> Void)?
