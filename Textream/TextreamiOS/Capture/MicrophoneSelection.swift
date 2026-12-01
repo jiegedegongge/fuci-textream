@@ -15,12 +15,12 @@ enum MicrophoneSelection: Equatable {
 
     static let defaultsKey = "ios.microphoneUID"
 
-    static func load(from defaults: UserDefaults = .standard) -> MicrophoneSelection {
+    nonisolated static func load(from defaults: UserDefaults = .standard) -> MicrophoneSelection {
         if let uid = defaults.string(forKey: defaultsKey), !uid.isEmpty { return .port(uid: uid) }
         return .automatic
     }
 
-    func save(to defaults: UserDefaults = .standard) {
+    nonisolated func save(to defaults: UserDefaults = .standard) {
         switch self {
         case .automatic: defaults.removeObject(forKey: Self.defaultsKey)
         case .port(let uid): defaults.set(uid, forKey: Self.defaultsKey)
@@ -41,7 +41,7 @@ enum MicrophoneSelection: Equatable {
 
     /// Applies the selection to the shared audio session. Safe to call
     /// repeatedly; it is a no-op when the chosen port is already active.
-    static func apply(_ selection: MicrophoneSelection) {
+    nonisolated static func apply(_ selection: MicrophoneSelection) {
         let audioSession = AVAudioSession.sharedInstance()
         guard let inputs = audioSession.availableInputs,
               let chosen = resolve(selection, among: inputs) else { return }
@@ -50,7 +50,7 @@ enum MicrophoneSelection: Equatable {
     }
 
     /// Human-readable name of the input currently feeding the session.
-    static var activeInputName: String? {
+    nonisolated static var activeInputName: String? {
         AVAudioSession.sharedInstance().currentRoute.inputs.first?.portName
     }
 }
