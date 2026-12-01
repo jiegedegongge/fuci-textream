@@ -354,3 +354,25 @@ enum PipRatio: String, CaseIterable, Identifiable, Codable {
         }
     }
 }
+
+/// 视线锚点的对照目标：看镜头或看眉心。
+enum EyeAnchorLabel: String, CaseIterable, Identifiable, Codable {
+    case camera
+    case brow
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .camera: "看镜头"
+        case .brow: "看眉心"
+        }
+    }
+
+    var hint: String {
+        switch self {
+        case .camera: "眼神对准前置摄像头，交流感最强"
+        case .brow: "看镜头稍上方眉心位置，避免瞪眼僵硬"
+        }
+    }
+}

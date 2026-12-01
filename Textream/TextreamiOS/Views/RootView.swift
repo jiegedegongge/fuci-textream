@@ -527,6 +527,8 @@ private struct ExpandedScriptEditor: View {
     @State private var isEditorFocused = false
     @State private var isShowingFindPanel = false
     @State private var isConfirmingClear = false
+    @State private var findMatches: [NSRange] = []
+    @State private var findActiveIndex = 0
 
     init(model: AppModel, languageSuggestions: SpeechLanguageSuggestionCoordinator) {
         self.model = model
@@ -553,6 +555,8 @@ private struct ExpandedScriptEditor: View {
                     isFocused: $isEditorFocused,
                     accessibilityLabel: "文稿",
                     accessibilityIdentifier: "expandedScriptEditor",
+                    searchMatches: findMatches,
+                    activeMatchIndex: findActiveIndex,
                     onFindTapped: { isShowingFindPanel = true },
                     onRequestClear: { isConfirmingClear = true }
                 )
@@ -576,7 +580,18 @@ private struct ExpandedScriptEditor: View {
         }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $isShowingFindPanel) {
-            FindReplacePanel(text: $draft)
+            FindReplacePanel(
+                text: $draft,
+                matches: $findMatches,
+                activeIndex: $findActiveIndex,
+                speed: model.scrollSpeed
+            )
+        }
+        .onChange(of: isShowingFindPanel) { _, isOpen in
+            if !isOpen {
+                findMatches = []
+                findActiveIndex = 0
+            }
         }
         .alert("清空文稿？", isPresented: $isConfirmingClear) {
             Button("取消", role: .cancel) {}

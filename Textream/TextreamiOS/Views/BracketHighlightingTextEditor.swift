@@ -15,6 +15,10 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
     var onFindTapped: () -> Void = {}
     /// 清空按钮点击回调（由页面弹确认框后再清空）。
     var onRequestClear: () -> Void = {}
+    /// 查找命中区间（UTF-16 范围），由查找替换面板回传，用于正文高亮。
+    var searchMatches: [NSRange] = []
+    /// 当前命中在 `searchMatches` 中的下标。
+    var activeMatchIndex: Int = 0
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -66,6 +70,8 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
 
         private var isApplyingHighlighting = false
         private var lastStyleSignature = ""
+        private var lastSearchSignature = ""
+        private var lastActiveMatchIndex = -1
 
         private let defaults = UserDefaults.standard
         private static let fontSizeKey = "ios.editorFontSize"
@@ -102,15 +108,19 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
             // Never replace or restyle the storage while an input method owns
             // marked text. Doing so can discard an unfinished composition.
             if textView.markedTextRange == nil {
+                let searchSignature = parent.searchMatches.map { "\($0.location):\($0.length)" }.joined(separator: ",")
+                    + "#\(parent.activeMatchIndex)"
                 if force || textView.text != parent.text {
                     replaceText(in: textView, with: parent.text, font: font)
-                } else if lastStyleSignature != styleSignature {
+                } else if lastStyleSignature != styleSignature || lastSearchSignature != searchSignature {
                     applyHighlighting(to: textView, font: font)
                 }
                 lastStyleSignature = styleSignature
+                lastSearchSignature = searchSignature
             }
 
             updateFocus(of: textView)
+            scrollToActiveMatchIfNeeded(in: textView)
         }
 
         func textViewDidChange(_ textView: UITextView) {
@@ -195,10 +205,47 @@ struct BracketHighlightingTextEditor: UIViewRepresentable {
 
             isApplyingHighlighting = true
             BracketCueTextStyling.apply(to: textStorage, font: font)
+            applySearchHighlighting(to: textStorage)
             textView.typingAttributes = defaultAttributes
             textView.selectedRange = selectedRange
             textView.setContentOffset(contentOffset, animated: false)
             isApplyingHighlighting = false
+        }
+
+        /// 叠加查找命中背景：普通命中淡紫，当前命中高亮紫。
+        private func applySearchHighlighting(to textStorage: NSTextStorage) {
+            let matches = parent.searchMatches
+            guard !matches.isEmpty, textStorage.length > 0 else { return }
+            let active = min(max(parent.activeMatchIndex, 0), matches.count - 1)
+            let normal = UIColor.systemIndigo.withAlphaComponent(0.20)
+            let activeFill = UIColor.systemIndigo.withAlphaComponent(0.48)
+            textStorage.beginEditing()
+            for (index, range) in matches.enumerated() {
+                guard range.location >= 0,
+                      range.location + range.length <= textStorage.length else { continue }
+                textStorage.addAttribute(
+                    .backgroundColor,
+                    value: index == active ? activeFill : normal,
+                    range: range
+                )
+            }
+            textStorage.endEditing()
+        }
+
+        /// 当前命中切换时，把对应位置滚动到可视区域中部。
+        private func scrollToActiveMatchIfNeeded(in textView: UITextView) {
+            let matches = parent.searchMatches
+            let active = parent.activeMatchIndex
+            guard !matches.isEmpty, active >= 0, active < matches.count else {
+                lastActiveMatchIndex = active
+                return
+            }
+            let range = matches[active]
+            guard range.location + range.length <= textView.textStorage.length else { return }
+            if active != lastActiveMatchIndex {
+                textView.scrollRangeToVisible(range)
+                lastActiveMatchIndex = active
+            }
         }
 
         // MARK: - EditorToolbarDelegate

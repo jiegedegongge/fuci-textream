@@ -19,6 +19,11 @@ struct PromptSessionView: View {
     @State private var showsSessionControls = true
     @State private var isOuterDisplayAvailable = false
     @AppStorage("ios.showsScriptOnOuterDisplay") private var showsScriptOnOuterDisplay = true
+    @AppStorage("ios.anchorEnabled") private var anchorEnabled = false
+    @AppStorage("ios.anchorX") private var anchorX = 0.5
+    @AppStorage("ios.anchorY") private var anchorY = 0.32
+    @AppStorage("ios.anchorOpacity") private var anchorOpacity = 0.7
+    @AppStorage("ios.anchorLabel") private var anchorLabelRaw = EyeAnchorLabel.camera.rawValue
     private let onScrollSpeedChanged: (Double) -> Void
     private let onDisplaySettingsChanged: (PromptDisplaySettings) -> Void
 
@@ -119,6 +124,22 @@ struct PromptSessionView: View {
                             .allowsHitTesting(false)
                             .zIndex(2)
                     }
+
+                    if anchorEnabled {
+                        EyeAnchorOverlay(
+                            position: Binding(
+                                get: { CGPoint(x: anchorX, y: anchorY) },
+                                set: { anchorX = $0.x; anchorY = $0.y }
+                            ),
+                            opacity: $anchorOpacity,
+                            label: Binding(
+                                get: { EyeAnchorLabel(rawValue: anchorLabelRaw) ?? .camera },
+                                set: { anchorLabelRaw = $0.rawValue }
+                            ),
+                            onDisable: { anchorEnabled = false }
+                        )
+                        .zIndex(1)
+                    }
                 }
                 .frame(width: foldLayout?.stage.width, height: foldLayout?.stage.height)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -215,6 +236,7 @@ struct PromptSessionView: View {
                     HStack {
                         closeButton
                         Spacer(minLength: 0)
+                        anchorToggleButton
                         if controller.configuration.sessionMode == .read {
                             mirrorSettingsButton(isMirrorActive: isMirrorActive)
                         } else if isOuterDisplayAvailable {
@@ -383,6 +405,34 @@ struct PromptSessionView: View {
         .accessibilityLabel("关闭")
         .accessibilityIdentifier("closeSessionButton")
         .accessibilityHidden(isShowingMirrorSettings)
+    }
+
+    private var anchorToggleButton: some View {
+        Button {
+            withAnimation(.snappy) { anchorEnabled.toggle() }
+        } label: {
+            Image(systemName: "scope")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .glassEffect(
+                    .regular
+                        .tint(
+                            anchorEnabled
+                                ? Color.indigo.opacity(0.32)
+                                : Color.black.opacity(0.12)
+                        )
+                        .interactive(),
+                    in: .circle
+                )
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("视线锚点")
+        .accessibilityValue(anchorEnabled ? "开" : "关")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityIdentifier("eyeAnchorToggle")
     }
 
     private func mirrorSettingsButton(isMirrorActive: Bool) -> some View {
