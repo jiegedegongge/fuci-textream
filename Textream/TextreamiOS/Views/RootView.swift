@@ -555,10 +555,10 @@ private struct ExpandedScriptEditor: View {
                     isFocused: $isEditorFocused,
                     accessibilityLabel: "文稿",
                     accessibilityIdentifier: "expandedScriptEditor",
-                    searchMatches: findMatches,
-                    activeMatchIndex: findActiveIndex,
                     onFindTapped: { isShowingFindPanel = true },
-                    onRequestClear: { isConfirmingClear = true }
+                    onRequestClear: { isConfirmingClear = true },
+                    searchMatches: findMatches,
+                    activeMatchIndex: findActiveIndex
                 )
                 .scrollDismissesKeyboard(.interactively)
                 .padding(.horizontal, 12)
