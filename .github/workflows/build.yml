@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   ipa:
-    # 工程使用 iOS 27 SDK 才有的新 API（CameraCaptureAccessory / 方向协调器等），必须 Xcode 27 arm64 镜像；用 xlarge 池避开标准池排队
-    runs-on: xcode-27-xlarge
+    # 工程使用 iOS 27 SDK 才有的新 API（CameraCaptureAccessory / 方向协调器等），必须 Xcode 27 arm64 镜像
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: Textream
