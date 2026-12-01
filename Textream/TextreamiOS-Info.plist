@@ -16,6 +16,10 @@
 	<true/>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>用于语音跟读，识别你读到的位置并高亮当前内容，识别仅在本机进行。</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIAppFonts</key>

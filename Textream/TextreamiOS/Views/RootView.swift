@@ -399,15 +399,21 @@ struct RootView: View {
     }
 
     private func floatingStartAction(horizontalPadding: CGFloat, bottomPadding: CGFloat) -> some View {
-        startSessionButton
-            .padding(.horizontal, horizontalPadding)
-            .padding(.bottom, bottomPadding)
-            .frame(maxWidth: .infinity)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.size.height
-            } action: { height in
-                floatingActionOverlayHeight = height
+        HStack(spacing: 12) {
+            startSessionButton
+
+            if model.sessionMode == .read, PiPManager.shared.supported {
+                pipButton
             }
+        }
+        .padding(.horizontal, horizontalPadding)
+        .padding(.bottom, bottomPadding)
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height
+        } action: { height in
+            floatingActionOverlayHeight = height
+        }
     }
 
     private var startSessionButton: some View {
@@ -425,6 +431,20 @@ struct RootView: View {
         .tint(.indigo)
         .disabled(!model.canStart)
         .accessibilityIdentifier("startSessionButton")
+    }
+
+    private var pipButton: some View {
+        Button {
+            PiPManager.shared.start(configuration: model.configuration())
+        } label: {
+            Image(systemName: "rectangle.on.rectangle")
+                .font(.system(size: 18, weight: .semibold))
+                .frame(width: 52, height: RootFloatingActionLayout.buttonMinimumHeight)
+        }
+        .buttonStyle(.glass)
+        .disabled(!model.canStart)
+        .accessibilityLabel("悬浮提词")
+        .accessibilityIdentifier("startPiPButton")
     }
 
     private var startSessionIcon: String {
